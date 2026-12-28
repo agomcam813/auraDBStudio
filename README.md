@@ -5,8 +5,8 @@
 **Cliente SQL de escritorio moderno, rápido y open-source.**  
 Diagramas ER interactivos (`1:1`, `N:1`, `N:M`), vista previa inteligente de colores, autocompletado SQL con alias, edición transaccional en directo, 5 temas visuales y auto-actualizaciones vía GitHub Releases.
 
-![CI](https://img.shields.io/github/actions/workflow/status/agomcam813/auradb-studio/ci.yml?branch=main&style=flat-square&label=CI)
-![Release](https://img.shields.io/github/v/release/agomcam813/auradb-studio?style=flat-square&label=Release)
+![CI](https://img.shields.io/github/actions/workflow/status/agomcam813/auraDBStudio/ci.yml?branch=main&style=flat-square&label=CI)
+![Release](https://img.shields.io/github/v/release/agomcam813/auraDBStudio?style=flat-square&label=Release)
 ![Electron](https://img.shields.io/badge/Electron-35-47848F?style=flat-square&logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -38,13 +38,13 @@ Diagramas ER interactivos (`1:1`, `N:1`, `N:M`), vista previa inteligente de col
 
 ## Descarga e instalación
 
-Descarga el instalador para **Windows (`.exe`)**, **macOS (`.dmg`)** o **Linux (`.AppImage`)** desde la sección [Releases](https://github.com/agomcam813/auradb-studio/releases) del repositorio.
+Descarga el instalador para **Windows (`.exe`)**, **macOS (`.dmg`)** o **Linux (`.AppImage`)** desde la sección [Releases](https://github.com/agomcam813/auraDBStudio/releases) del repositorio.
 
 ## Desarrollo local
 
 ```bash
-git clone https://github.com/agomcam813/auradb-studio.git
-cd auradb-studio
+git clone https://github.com/agomcam813/auraDBStudio.git
+cd auraDBStudio
 npm install
 npm run dev
 ```
