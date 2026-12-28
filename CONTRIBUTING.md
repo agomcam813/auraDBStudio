@@ -1,6 +1,6 @@
 # Guía de contribución
 
-¡Gracias por tu interés en contribuir a **AuraDB Studio**!
+¡Gracias por tu interés en contribuir a **KalyxDB**!
 
 ## Flujo de desarrollo
 

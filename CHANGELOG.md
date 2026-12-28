@@ -1,6 +1,13 @@
 # Changelog
 
-Todos los cambios relevantes de **AuraDB Studio** se documentan en este archivo siguiendo [Semantic Versioning](https://semver.org/).
+Todos los cambios relevantes de **KalyxDB** (anteriormente AuraDB Studio) se documentan en este archivo siguiendo [Semantic Versioning](https://semver.org/).
+
+## [0.3.0] - 2026-12-28
+
+### Cambiado
+- **Rebranding oficial a KalyxDB** (`productName: KalyxDB`, `appId: com.kalyxdb.app`, icono y título de ventana, exportaciones `kalyxdb-resultados.*`, docs y plantillas de comunidad).
+- **Migración automática de datos locales:** conserva conexiones guardadas (`connections.json`), preferencias de tema y BD demo eliminadas (`demo-state.json`) al pasar de `auradb-studio` a `kalyxdb`.
+- `electron-builder.yml` detecta automáticamente el repositorio en GitHub Actions (`GITHUB_REPOSITORY`) para funcionar tanto en el nombre actual como si se renombra el repositorio a `KalyxDB`.
 
 ## [0.2.0] - 2026-12-28
 

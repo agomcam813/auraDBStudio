@@ -48,7 +48,8 @@ export const THEMES: ThemeMeta[] = [
   }
 ]
 
-const STORAGE_KEY = 'auradb-theme'
+const STORAGE_KEY = 'kalyxdb-theme'
+const LEGACY_STORAGE_KEY = 'auradb-theme'
 
 export function isValidThemeId(value: string | null | undefined): value is ThemeId {
   return Boolean(value && THEMES.some((t) => t.id === value))
@@ -61,7 +62,7 @@ export function getThemeMeta(id: ThemeId): ThemeMeta {
 export function useTheme() {
   const [theme, setThemeState] = useState<ThemeId>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY)
+      const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY)
       return isValidThemeId(saved) ? saved : 'obsidian'
     } catch {
       return 'obsidian'

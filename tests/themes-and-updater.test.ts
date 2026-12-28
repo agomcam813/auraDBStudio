@@ -43,8 +43,9 @@ describe('release and community files', () => {
     expect(pngBuf.readUInt32BE(20)).toBeGreaterThanOrEqual(512)
 
     const builderYml = fs.readFileSync(path.join(root, 'electron-builder.yml'), 'utf8')
-    expect(builderYml).toContain('owner: agomcam813')
-    expect(builderYml).toContain('repo: auraDBStudio')
+    expect(builderYml).toContain('productName: KalyxDB')
+    expect(builderYml).toContain('appId: com.kalyxdb.app')
+    expect(builderYml).toContain('provider: github')
     expect(builderYml).toContain('AppImage')
     expect(builderYml).toContain('deb')
 

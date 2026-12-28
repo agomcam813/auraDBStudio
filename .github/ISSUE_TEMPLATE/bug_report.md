@@ -1,6 +1,6 @@
 ---
 name: Reporte de error
-about: Ayúdanos a mejorar AuraDB Studio reportando un bug reproducible
+about: Ayúdanos a mejorar KalyxDB reportando un bug reproducible
 title: "[Bug]: "
 labels: bug
 ---
@@ -20,4 +20,4 @@ Describe brevemente qué ocurrió y qué esperabas que pasara.
 
 ## Entorno
 - Sistema operativo: Windows / macOS / Linux
-- Versión de AuraDB Studio: (visible en la barra inferior)
+- Versión de KalyxDB: (visible en la barra inferior)

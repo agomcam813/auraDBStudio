@@ -1,5 +1,5 @@
-appId: com.auradb.studio
-productName: AuraDB Studio
+appId: com.kalyxdb.app
+productName: KalyxDB
 asar: true
 asarUnpack:
   - "**/node_modules/sql.js/dist/*.wasm"
@@ -34,6 +34,4 @@ linux:
   category: Development
 publish:
   provider: github
-  owner: agomcam813
-  repo: auraDBStudio
   releaseType: release

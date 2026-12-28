@@ -247,7 +247,7 @@ export async function ensureDemoDatabase(
       insertProduct.free()
 
       const orders = [
-        ['maya.lin@auradb.dev', 'delivered', '#10B981', 378.0, '2026-04-01T10:12:00.000Z'],
+        ['maya.lin@kalyxdb.dev', 'delivered', '#10B981', 378.0, '2026-04-01T10:12:00.000Z'],
         ['lucas.ortiz@acme.io', 'shipped', '#06B6D4', 649.99, '2026-04-02T13:40:00.000Z'],
         ['nina.patel@northstar.co', 'processing', '#F59E0B', 208.5, '2026-04-03T08:05:00.000Z'],
         ['devon.cho@pixelcraft.app', 'pending', '#6366F1', 129.0, '2026-04-04T15:22:00.000Z'],
@@ -276,7 +276,7 @@ export async function ensureDemoDatabase(
 
   const connection: ConnectionConfig = {
     id: DEMO_CONNECTION_ID,
-    name: 'AuraDB Demo (SQLite)',
+    name: 'KalyxDB Demo (SQLite)',
     dialect: 'sqlite',
     colorTag: '#6366F1',
     database: DEMO_DB_FILENAME,

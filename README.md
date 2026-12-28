@@ -1,6 +1,6 @@
 <div align="center">
 
-# AuraDB Studio
+# KalyxDB
 
 **Cliente SQL y NoSQL de escritorio moderno, rápido y open-source.**  
 Diagramas ER interactivos (`1:1`, `N:1`, `N:M`), explorador NoSQL estilo **Firebase Firestore**, vista previa inteligente de colores, autocompletado SQL con alias, edición transaccional en directo, 5 temas visuales completos y auto-actualizaciones vía GitHub Releases.
@@ -43,7 +43,7 @@ Descarga el instalador para tu sistema operativo desde la sección [Releases](ht
 
 | Plataforma | Formato |
 | --- | --- |
-| **Windows** | Instalador `AuraDB Studio Setup X.Y.Z.exe` (NSIS x64) |
+| **Windows** | Instalador `KalyxDB Setup X.Y.Z.exe` (NSIS x64) |
 | **macOS** | `.dmg` y `.zip` (Apple Silicon / Intel según runner) |
 | **Linux** | `.AppImage` (ejecutable portable) y `.deb` (Debian/Ubuntu) |
 
@@ -60,7 +60,7 @@ npm run dev
 
 | Comando | Descripción |
 | --- | --- |
-| `npm run dev` | Inicia AuraDB Studio en modo desarrollo con HMR. |
+| `npm run dev` | Inicia KalyxDB en modo desarrollo con HMR. |
 | `npm run typecheck` | Verificación estricta de tipos con TypeScript (`tsc --noEmit`). |
 | `npm test` | Ejecuta la suite de pruebas con Vitest. |
 | `npm run build` | Compila `main`, `preload` y `renderer`. |
@@ -120,4 +120,4 @@ src/
 
 Distribuido bajo la **Licencia MIT**. Consulta [LICENSE](./LICENSE) para más detalles.
 
-Copyright (c) 2026 Antonio Gómez Camarena (`agomcam813`) & AuraDB Studio Contributors.
+Copyright (c) 2026 Antonio Gómez Camarena (`agomcam813`) & KalyxDB Contributors.

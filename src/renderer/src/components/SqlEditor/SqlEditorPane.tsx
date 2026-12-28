@@ -315,14 +315,14 @@ export const SqlEditorPane: React.FC<SqlEditorPaneProps> = ({
     const lines = result.rows.map((row) =>
       result.columns.map((c) => escapeCsvCell(row[c.name])).join(',')
     )
-    downloadBlob([headers, ...lines].join('\n'), 'auradb-resultados.csv', 'text/csv;charset=utf-8;')
+    downloadBlob([headers, ...lines].join('\n'), 'kalyxdb-resultados.csv', 'text/csv;charset=utf-8;')
   }
 
   const handleExportJson = (): void => {
     if (!result) return
     downloadBlob(
       JSON.stringify(result.rows, null, 2),
-      'auradb-resultados.json',
+      'kalyxdb-resultados.json',
       'application/json;charset=utf-8;'
     )
   }

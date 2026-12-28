@@ -1,7 +1,33 @@
+import fs from 'fs'
 import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } from 'electron'
 import { join } from 'path'
 import { registerDbIpcHandlers, connectionManager } from './ipc'
 import { registerAutoUpdater } from './updater'
+
+function migrateLegacyUserData(targetDir: string): void {
+  try {
+    const legacyDir = join(app.getPath('appData'), 'auradb-studio')
+    if (legacyDir === targetDir || !fs.existsSync(legacyDir)) return
+    const targetConnections = join(targetDir, 'connections.json')
+    if (fs.existsSync(targetConnections)) return
+
+    fs.mkdirSync(targetDir, { recursive: true })
+    for (const file of [
+      'connections.json',
+      'demo-state.json',
+      'demo-workspace.sqlite',
+      'demo-nosql.json'
+    ]) {
+      const src = join(legacyDir, file)
+      const dst = join(targetDir, file)
+      if (fs.existsSync(src) && !fs.existsSync(dst)) {
+        fs.copyFileSync(src, dst)
+      }
+    }
+  } catch (err) {
+    console.error('[KalyxDB] Error migrating legacy user data:', err)
+  }
+}
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -11,7 +37,7 @@ function createWindow(): BrowserWindow {
     minHeight: 640,
     show: false,
     backgroundColor: '#09090b',
-    title: 'AuraDB Studio',
+    title: 'KalyxDB',
     icon: join(__dirname, '../../resources/icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -41,12 +67,15 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(async () => {
-  app.setAppUserModelId('com.auradb.studio')
+  app.setAppUserModelId('com.kalyxdb.app')
+
+  const userDataDir = app.getPath('userData')
+  migrateLegacyUserData(userDataDir)
 
   const manager = registerDbIpcHandlers(
     ipcMain,
     dialog,
-    app.getPath('userData'),
+    userDataDir,
     safeStorage
   )
   registerAutoUpdater(ipcMain)
@@ -54,7 +83,7 @@ app.whenReady().then(async () => {
   try {
     await manager.ensureDemoSeeded()
   } catch (err) {
-    console.error('[AuraDB] Error seeding demo database:', err)
+    console.error('[KalyxDB] Error seeding demo database:', err)
   }
 
   createWindow()
@@ -71,7 +100,7 @@ app.on('before-quit', async () => {
     try {
       await connectionManager.disconnectAll()
     } catch (err) {
-      console.error('[AuraDB] Error disconnecting drivers:', err)
+      console.error('[KalyxDB] Error disconnecting drivers:', err)
     }
   }
 })

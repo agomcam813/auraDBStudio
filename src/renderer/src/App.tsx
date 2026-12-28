@@ -59,7 +59,7 @@ interface ConnectionMeta {
 }
 
 const DEFAULT_PAGE_LIMIT = 50
-const DEFAULT_SQL = `-- Consulta rápida en AuraDB Studio
+const DEFAULT_SQL = `-- Consulta rápida en KalyxDB
 -- Ctrl+Enter para ejecutar la selección o el documento completo
 SELECT * FROM brand_palettes;`
 
@@ -807,7 +807,7 @@ export default function App() {
                 </div>
                 <div className="max-w-md space-y-2">
                   <h1 className="text-xl font-semibold tracking-tight text-zinc-100">
-                    AuraDB Studio
+                    KalyxDB
                   </h1>
                   <p className="text-sm text-zinc-400">
                     Cliente SQL moderno para PostgreSQL, MySQL y SQLite con edición en directo, preview inteligente de colores y auto-refresh configurable.

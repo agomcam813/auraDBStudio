@@ -138,10 +138,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div className="min-w-0 leading-tight">
             <div className="truncate text-[13px] font-semibold tracking-tight text-zinc-100">
-              AuraDB Studio
+              KalyxDB
             </div>
             <div className="text-[10px] font-medium tracking-wide text-zinc-500">
-              SQL Workspace
+              SQL &amp; NoSQL Studio
             </div>
           </div>
         </div>

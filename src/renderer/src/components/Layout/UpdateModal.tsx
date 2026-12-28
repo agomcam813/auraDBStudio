@@ -49,7 +49,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <Sparkles className="h-4.5 w-4.5" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold">Actualizaciones de AuraDB Studio</h3>
+              <h3 className="text-sm font-semibold">Actualizaciones de KalyxDB</h3>
               <p className="font-mono text-[11px] text-zinc-400">
                 Versión instalada: v{currentVersion}
               </p>

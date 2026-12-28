@@ -2,7 +2,7 @@
 
 ## Reportar una vulnerabilidad
 
-Si descubres un problema de seguridad en **AuraDB Studio** (por ejemplo, manejo de credenciales, inyección SQL o permisos de Electron IPC), **no abras un issue público**.
+Si descubres un problema de seguridad en **KalyxDB** (por ejemplo, manejo de credenciales, inyección SQL o permisos de Electron IPC), **no abras un issue público**.
 
 Escríbenos directamente a través de un aviso privado de seguridad en GitHub (**Security Advisories**) o por correo electrónico a la dirección indicada en el perfil del repositorio (`agomcam813`).
 
