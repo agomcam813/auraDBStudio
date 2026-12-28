@@ -65,6 +65,7 @@ function getCmDialect(dialect: DbDialect) {
     case 'mysql':
       return MySQL
     case 'sqlite':
+    case 'mongodb':
       return SQLite
   }
 }

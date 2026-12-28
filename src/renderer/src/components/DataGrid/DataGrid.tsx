@@ -31,6 +31,7 @@ import { useAutoRefresh } from '../../hooks/useAutoRefresh'
 import { AutoRefreshControl } from './AutoRefreshControl'
 import { ColorCell } from './ColorCell'
 import { StagedChangesBar } from './StagedChangesBar'
+import { NoSqlDocumentView, type NoSqlDocumentRow } from './NoSqlDocumentView'
 
 export interface DataGridProps {
   data: QueryResult | null
@@ -243,6 +244,9 @@ export function DataGrid({
   const canMutateExisting = canEdit && primaryKeys.length > 0
 
   const [whereDraft, setWhereDraft] = useState(whereClause)
+  const [viewMode, setViewMode] = useState<'table' | 'nosql'>(
+    dialect === 'mongodb' ? 'nosql' : 'table'
+  )
   const [selectedRowKeys, setSelectedRowKeys] = useState<Set<string>>(() => new Set())
   const [focusedCell, setFocusedCell] = useState<{ rowKey: string; column: string } | null>(null)
   const [editingCell, setEditingCell] = useState<EditingCellState | null>(null)
@@ -268,6 +272,10 @@ export function DataGrid({
   useEffect(() => {
     setWhereDraft(whereClause)
   }, [whereClause])
+
+  useEffect(() => {
+    setViewMode(dialect === 'mongodb' ? 'nosql' : 'table')
+  }, [dialect])
 
   const showBanner = useCallback((kind: 'success' | 'error', message: string) => {
     if (bannerTimerRef.current) {
@@ -703,7 +711,7 @@ export function DataGrid({
               }
             }}
             placeholder={editIsNull ? 'NULL' : ''}
-            className="h-6 w-full min-w-[90px] rounded border border-indigo-500 bg-slate-950 px-1.5 font-mono text-[11.5px] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500/60 disabled:opacity-50"
+            className="h-6 w-full min-w-[90px] rounded border border-indigo-500 bg-slate-950 px-1.5 font-mono text-[11.5px] text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500/60 disabled:opacity-50"
           />
           {col.nullable && (
             <button
@@ -826,10 +834,35 @@ export function DataGrid({
   const hasPrev = offset > 0
   const hasNext = totalRows !== undefined ? offset + limit < totalRows : rows.length === limit
 
+  const nosqlRows = useMemo<NoSqlDocumentRow[]>(() => {
+    const out: NoSqlDocumentRow[] = []
+    for (const draft of insertedRows) {
+      out.push({
+        rowKey: draft.__draftId,
+        doc: draft.values,
+        isDraft: true,
+        isDeleted: false
+      })
+    }
+    rows.forEach((row, idx) => {
+      const rowKey = getRowKey(row, primaryKeys, idx)
+      const overrides = stagedUpdates.get(rowKey)
+      const doc = overrides ? { ...row, ...overrides } : row
+      out.push({
+        rowKey,
+        doc,
+        isDraft: false,
+        isDeleted: deletedRowKeys.has(rowKey),
+        modifiedCols: overrides ? new Set(Object.keys(overrides)) : undefined
+      })
+    })
+    return out
+  }, [insertedRows, rows, primaryKeys, stagedUpdates, deletedRowKeys])
+
   const cellPadding = compact ? 'px-2.5 py-1' : 'px-3 py-1.5'
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#0a0d14] text-slate-200">
+    <div className="flex h-full min-h-0 flex-col bg-obsidian-950 text-slate-200">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-950/90 px-3 py-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
@@ -947,6 +980,37 @@ export function DataGrid({
               onRefreshNow={autoRefresh.triggerNow}
             />
           )}
+
+          {columns.length > 0 && (
+            <div className="inline-flex items-center overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                title="Vista tabla SQL"
+                className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[10.5px] font-medium transition-colors ${
+                  viewMode === 'table'
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Table2 className="h-3 w-3" />
+                Tabla
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('nosql')}
+                title="Vista documentos NoSQL (JSON)"
+                className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[10.5px] font-medium transition-colors ${
+                  viewMode === 'nosql'
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Braces className="h-3 w-3" />
+                NoSQL
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1037,6 +1101,30 @@ export function DataGrid({
                 </p>
               )}
             </div>
+          ) : viewMode === 'nosql' ? (
+            <NoSqlDocumentView
+              rows={nosqlRows}
+              primaryKeys={primaryKeys}
+              editable={canMutateExisting || canEdit}
+              nativeObjects={dialect === 'mongodb'}
+              onStageDocumentChange={(rowKey, updatedFields, isDraft) => {
+                for (const [colName, val] of Object.entries(updatedFields)) {
+                  handleStageCellValue(rowKey, colName, val, isDraft)
+                }
+              }}
+              onToggleDeleteRow={(rowKey) => {
+                if (rowKey.startsWith('__draft_')) {
+                  setInsertedRows((prev) => prev.filter((d) => d.__draftId !== rowKey))
+                  return
+                }
+                setDeletedRowKeys((prev) => {
+                  const next = new Set(prev)
+                  if (next.has(rowKey)) next.delete(rowKey)
+                  else next.add(rowKey)
+                  return next
+                })
+              }}
+            />
           ) : (
             <table className="w-full min-w-max border-collapse text-left">
               <thead className="sticky top-0 z-20 bg-slate-950/95 backdrop-blur-md">
@@ -1117,7 +1205,7 @@ export function DataGrid({
                         isSelected ? 'ring-1 ring-inset ring-indigo-500/60' : ''
                       }`}
                     >
-                      <td className="sticky left-0 z-10 border-r border-slate-800/80 bg-[#0d1f1a] px-2.5 py-1 text-center">
+                      <td className="sticky left-0 z-10 border-r border-slate-800/80 bg-obsidian-900 px-2.5 py-1 text-center">
                         <div className="flex items-center justify-center gap-1">
                           <input
                             type="checkbox"
@@ -1176,7 +1264,7 @@ export function DataGrid({
                     >
                       <td
                         className={`sticky left-0 z-10 border-r border-slate-800/80 px-2.5 py-1 text-center ${
-                          isDeleted ? 'bg-[#1c0f15]' : 'bg-[#0b0f18]'
+                          isDeleted ? 'bg-obsidian-900' : 'bg-obsidian-950'
                         }`}
                       >
                         <div className="flex items-center justify-center gap-1.5">

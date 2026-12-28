@@ -287,3 +287,95 @@ export async function ensureDemoDatabase(
 
   return { filePath, connection }
 }
+
+export const DEMO_NOSQL_CONNECTION_ID = 'demo-nosql-studio'
+export const DEMO_NOSQL_FILENAME = 'demo-nosql.json'
+
+export function ensureDemoNoSqlDatabase(userDataDir: string): {
+  filePath: string
+  connection: ConnectionConfig
+} {
+  fs.mkdirSync(userDataDir, { recursive: true })
+  const filePath = path.join(userDataDir, DEMO_NOSQL_FILENAME)
+
+  if (!fs.existsSync(filePath)) {
+    const seed = {
+      design_tokens: [
+        {
+          _id: 'tok_001',
+          name: 'Indigo Pulse',
+          active: true,
+          palette: {
+            primary: '#6366F1',
+            accent: '#EC4899',
+            surface: 'rgba(15, 23, 42, 0.85)',
+            glow: 'hsl(239, 84%, 67%)'
+          },
+          tags: ['dark', 'brand', 'modern']
+        },
+        {
+          _id: 'tok_002',
+          name: 'Emerald Mint',
+          active: true,
+          palette: {
+            primary: '#10B981',
+            accent: '#06B6D4',
+            surface: 'rgba(6, 78, 59, 0.72)',
+            glow: 'hsl(160, 84%, 39%)'
+          },
+          tags: ['fresh', 'success', 'ui']
+        },
+        {
+          _id: 'tok_003',
+          name: 'Coral Sunset',
+          active: false,
+          palette: {
+            primary: '#FF7F50',
+            accent: '#F59E0B',
+            surface: 'rgba(28, 25, 23, 0.9)',
+            glow: 'hsl(16, 100%, 66%)'
+          },
+          tags: ['warm', 'editorial']
+        }
+      ],
+      user_events: [
+        {
+          _id: 'evt_101',
+          type: 'theme_changed',
+          user: { name: 'Elena', plan: 'pro' },
+          payload: { from: 'obsidian', to: 'dracula', accent: '#BD93F9' },
+          createdAt: '2026-12-28T11:20:00.000Z'
+        },
+        {
+          _id: 'evt_102',
+          type: 'query_executed',
+          user: { name: 'Marcos', plan: 'team' },
+          payload: { durationMs: 14, rows: 120, cached: true },
+          createdAt: '2026-12-28T11:45:00.000Z'
+        }
+      ],
+      app_configs: [
+        {
+          _id: 'cfg_global',
+          environment: 'production',
+          autoRefreshDefault: false,
+          limits: { maxTabs: 24, pageSize: 50, timeoutMs: 5000 }
+        }
+      ]
+    }
+    fs.writeFileSync(filePath, JSON.stringify(seed, null, 2), 'utf-8')
+  }
+
+  const connection: ConnectionConfig = {
+    id: DEMO_NOSQL_CONNECTION_ID,
+    name: 'Demo NoSQL (Documentos)',
+    dialect: 'mongodb',
+    colorTag: '#22C55E',
+    database: DEMO_NOSQL_FILENAME,
+    filePath,
+    isDemo: true,
+    createdAt: new Date().toISOString()
+  }
+
+  return { filePath, connection }
+}

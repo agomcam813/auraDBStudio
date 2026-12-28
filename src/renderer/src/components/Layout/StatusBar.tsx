@@ -30,6 +30,10 @@ const DIALECT_META: Record<DbDialect, { label: string; className: string }> = {
   sqlite: {
     label: 'SQ',
     className: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25'
+  },
+  mongodb: {
+    label: 'MG',
+    className: 'bg-lime-500/15 text-lime-300 border-lime-400/25'
   }
 }
 

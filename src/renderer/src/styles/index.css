@@ -224,6 +224,8 @@
 
 /* =====================================================================
    Theme System (Obsidian / Dracula / Nord / Emerald / Daylight Light)
+   Overrides obsidian + slate + zinc ramps natively in Tailwind v4 so
+   Sidebar, DataGrid, SQL Editor, Modals, and ER Diagram all switch together.
    ===================================================================== */
 
 :root[data-theme="dracula"] {
@@ -233,6 +235,16 @@
   --color-obsidian-800: #282a36;
   --color-obsidian-750: #313442;
   --color-obsidian-700: #3b3f51;
+  --color-slate-950: #191a21;
+  --color-slate-900: #21222c;
+  --color-slate-800: #313442;
+  --color-slate-700: #44475a;
+  --color-slate-600: #6272a4;
+  --color-slate-500: #808db8;
+  --color-zinc-950: #191a21;
+  --color-zinc-900: #21222c;
+  --color-zinc-800: #313442;
+  --color-zinc-700: #44475a;
   --color-bg: #1e1f29;
   --color-bg-elevated: #282a36;
   --color-bg-panel: #2d303e;
@@ -253,6 +265,16 @@
   --color-obsidian-800: #3b4252;
   --color-obsidian-750: #434c5e;
   --color-obsidian-700: #4c566a;
+  --color-slate-950: #242933;
+  --color-slate-900: #2e3440;
+  --color-slate-800: #3b4252;
+  --color-slate-700: #4c566a;
+  --color-slate-600: #616e88;
+  --color-slate-500: #818fa8;
+  --color-zinc-950: #242933;
+  --color-zinc-900: #2e3440;
+  --color-zinc-800: #3b4252;
+  --color-zinc-700: #4c566a;
   --color-bg: #292e39;
   --color-bg-elevated: #3b4252;
   --color-bg-panel: #434c5e;
@@ -273,6 +295,16 @@
   --color-obsidian-800: #13221e;
   --color-obsidian-750: #192d28;
   --color-obsidian-700: #213932;
+  --color-slate-950: #060b0a;
+  --color-slate-900: #0b1512;
+  --color-slate-800: #152822;
+  --color-slate-700: #1f3b32;
+  --color-slate-600: #386153;
+  --color-slate-500: #5c8a79;
+  --color-zinc-950: #060b0a;
+  --color-zinc-900: #0b1512;
+  --color-zinc-800: #152822;
+  --color-zinc-700: #1f3b32;
   --color-bg: #070d0c;
   --color-bg-elevated: #0e1815;
   --color-bg-panel: #13201c;
@@ -286,14 +318,63 @@
   background-color: #0b1412 !important;
 }
 
-/* Light theme (Daylight) */
+/* Light theme (Daylight) — full palette inversion with accessible contrast */
 :root[data-theme="light"] {
-  --color-obsidian-950: #f1f5f9;
+  --color-obsidian-950: #f8fafc;
   --color-obsidian-900: #ffffff;
-  --color-obsidian-850: #f8fafc;
+  --color-obsidian-850: #f1f5f9;
   --color-obsidian-800: #e2e8f0;
   --color-obsidian-750: #cbd5e1;
   --color-obsidian-700: #94a3b8;
+
+  --color-slate-950: #f8fafc;
+  --color-slate-900: #f1f5f9;
+  --color-slate-800: #e2e8f0;
+  --color-slate-700: #cbd5e1;
+  --color-slate-600: #64748b;
+  --color-slate-500: #475569;
+  --color-slate-400: #334155;
+  --color-slate-300: #1e293b;
+  --color-slate-200: #0f172a;
+  --color-slate-100: #020617;
+
+  --color-zinc-950: #f8fafc;
+  --color-zinc-900: #ffffff;
+  --color-zinc-800: #e2e8f0;
+  --color-zinc-700: #cbd5e1;
+  --color-zinc-600: #64748b;
+  --color-zinc-500: #475569;
+  --color-zinc-400: #334155;
+  --color-zinc-300: #1e293b;
+  --color-zinc-200: #0f172a;
+  --color-zinc-100: #020617;
+
+  /* High-contrast accent text shades on light surfaces */
+  --color-indigo-100: #312e81;
+  --color-indigo-200: #3730a3;
+  --color-indigo-300: #4338ca;
+  --color-emerald-100: #064e3b;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-amber-100: #78350f;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-cyan-100: #164e63;
+  --color-cyan-200: #155e75;
+  --color-cyan-300: #0e7490;
+  --color-violet-200: #5b21b6;
+  --color-violet-300: #6d28d9;
+  --color-fuchsia-200: #86198f;
+  --color-fuchsia-300: #a21caf;
+  --color-rose-100: #881337;
+  --color-rose-200: #9f1239;
+  --color-rose-300: #be123c;
+  --color-sky-200: #075985;
+  --color-sky-300: #0369a1;
+  --color-lime-200: #3f6212;
+  --color-lime-300: #4d7c0f;
+
   --color-bg: #f8fafc;
   --color-bg-elevated: #ffffff;
   --color-bg-panel: #ffffff;
@@ -308,51 +389,67 @@
   background-color: #f8fafc !important;
   color: #0f172a !important;
 }
-:root[data-theme="light"] .bg-zinc-950 {
-  background-color: #f8fafc !important;
-}
-:root[data-theme="light"] .bg-zinc-900,
 :root[data-theme="light"] .bg-zinc-900\/40 {
-  background-color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
 }
-:root[data-theme="light"] .text-zinc-100,
-:root[data-theme="light"] .text-zinc-200 {
-  color: #0f172a !important;
-}
-:root[data-theme="light"] .text-zinc-300 {
-  color: #1e293b !important;
-}
-:root[data-theme="light"] .text-zinc-400 {
-  color: #475569 !important;
-}
-:root[data-theme="light"] .text-zinc-500,
-:root[data-theme="light"] .text-zinc-600 {
-  color: #64748b !important;
-}
+:root[data-theme="light"] .border-white\/\[0\.04\],
+:root[data-theme="light"] .border-white\/\[0\.05\],
 :root[data-theme="light"] .border-white\/\[0\.06\],
 :root[data-theme="light"] .border-white\/\[0\.07\],
 :root[data-theme="light"] .border-white\/\[0\.08\],
 :root[data-theme="light"] .border-white\/\[0\.1\],
 :root[data-theme="light"] .border-white\/\[0\.12\],
-:root[data-theme="light"] .border-zinc-800,
-:root[data-theme="light"] .border-zinc-800\/80 {
-  border-color: rgba(15, 23, 42, 0.12) !important;
+:root[data-theme="light"] .border-white\/\[0\.14\],
+:root[data-theme="light"] .border-white\/15,
+:root[data-theme="light"] .border-white\/20,
+:root[data-theme="light"] .border-white\/25 {
+  border-color: rgba(15, 23, 42, 0.13) !important;
 }
 :root[data-theme="light"] .bg-white\/\[0\.02\],
 :root[data-theme="light"] .bg-white\/\[0\.025\],
 :root[data-theme="light"] .bg-white\/\[0\.03\],
 :root[data-theme="light"] .bg-white\/\[0\.035\],
 :root[data-theme="light"] .bg-white\/\[0\.04\],
-:root[data-theme="light"] .bg-white\/\[0\.05\] {
-  background-color: rgba(15, 23, 42, 0.04) !important;
+:root[data-theme="light"] .bg-white\/\[0\.05\],
+:root[data-theme="light"] .bg-white\/\[0\.06\] {
+  background-color: rgba(15, 23, 42, 0.045) !important;
+}
+:root[data-theme="light"] .hover\:bg-white\/\[0\.03\]:hover,
+:root[data-theme="light"] .hover\:bg-white\/\[0\.035\]:hover,
+:root[data-theme="light"] .hover\:bg-white\/\[0\.04\]:hover,
+:root[data-theme="light"] .hover\:bg-white\/\[0\.06\]:hover,
+:root[data-theme="light"] .hover\:bg-white\/\[0\.07\]:hover,
+:root[data-theme="light"] .hover\:bg-white\/\[0\.08\]:hover,
+:root[data-theme="light"] .hover\:bg-white\/10:hover {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+:root[data-theme="light"] .hover\:text-white:hover,
+:root[data-theme="light"] .group:hover .group-hover\:text-white {
+  color: #0f172a !important;
+}
+:root[data-theme="light"] button.bg-indigo-500,
+:root[data-theme="light"] button.bg-indigo-600,
+:root[data-theme="light"] button.bg-emerald-600,
+:root[data-theme="light"] button.bg-indigo-500:hover,
+:root[data-theme="light"] button.bg-indigo-600:hover,
+:root[data-theme="light"] button.bg-emerald-600:hover {
+  color: #ffffff !important;
+}
+:root[data-theme="light"] .bg-checkerboard {
+  background-color: #f1f5f9;
+  background-image:
+    linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+    linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+    linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
 }
 :root[data-theme="light"] .glass-panel {
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   border-color: rgba(15, 23, 42, 0.14);
-  box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.22);
 }
 :root[data-theme="light"] .glass-bar {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
 }
 :root[data-theme="light"] .cm-editor {
   background-color: #ffffff !important;

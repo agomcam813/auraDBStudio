@@ -183,7 +183,7 @@ function renderCrowFootMarker(
           cx={circleX}
           cy={y}
           r={4}
-          fill="#07080b"
+          fill="var(--color-obsidian-900)"
           stroke={color}
           strokeWidth={strokeWidth}
         />
@@ -760,7 +760,7 @@ export const SchemaOverviewPane: React.FC<SchemaOverviewPaneProps> = ({
                             width={pillW}
                             height={pillH}
                             rx={9}
-                            fill="#0d1018"
+                            fill="var(--color-obsidian-900)"
                             stroke={isHighlighted ? baseColor : strokeColor}
                             strokeWidth={isHighlighted ? 1.5 : 1}
                           />
@@ -769,7 +769,7 @@ export const SchemaOverviewPane: React.FC<SchemaOverviewPaneProps> = ({
                             y={0.5}
                             textAnchor="middle"
                             dominantBaseline="central"
-                            fill={isHighlighted ? '#f4f4f5' : baseColor}
+                            fill={isHighlighted ? 'var(--color-slate-100)' : baseColor}
                             fontSize={10}
                             fontWeight={700}
                             fontFamily="var(--font-mono)"

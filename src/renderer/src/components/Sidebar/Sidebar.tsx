@@ -59,6 +59,11 @@ const DIALECT_BADGE: Record<DbDialect, { code: string; className: string; name: 
     code: 'SQ',
     name: 'SQLite',
     className: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25'
+  },
+  mongodb: {
+    code: 'MG',
+    name: 'MongoDB / NoSQL',
+    className: 'bg-lime-500/15 text-lime-300 border-lime-400/25'
   }
 }
 
@@ -277,7 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         />
                       )}
                       <span className="truncate">
-                        {conn.dialect === 'sqlite'
+                        {conn.dialect === 'sqlite' || (conn.dialect === 'mongodb' && conn.filePath)
                           ? conn.database || 'Archivo local'
                           : `${conn.host || 'localhost'}/${conn.database}`}
                       </span>

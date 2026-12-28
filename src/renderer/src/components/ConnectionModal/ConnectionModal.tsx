@@ -67,6 +67,15 @@ const DIALECT_OPTIONS: {
     code: 'SQ',
     activeClass: 'border-emerald-400/50 bg-emerald-500/12 text-zinc-100',
     badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+  },
+  {
+    id: 'mongodb',
+    title: 'MongoDB / NoSQL',
+    subtitle: 'Atlas / URI / JSON',
+    code: 'MG',
+    defaultPort: 27017,
+    activeClass: 'border-lime-400/50 bg-lime-500/12 text-zinc-100',
+    badgeClass: 'bg-lime-500/20 text-lime-300 border-lime-400/30'
   }
 ]
 
@@ -88,6 +97,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
   const [database, setDatabase] = useState('postgres')
   const [ssl, setSsl] = useState(false)
   const [filePath, setFilePath] = useState('')
+  const [connectionUri, setConnectionUri] = useState('')
 
   const [testing, setTesting] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -109,6 +119,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
       setDatabase(initial.database || '')
       setSsl(Boolean(initial.ssl))
       setFilePath(initial.filePath || '')
+      setConnectionUri(initial.connectionUri || '')
     } else {
       setDialect('postgres')
       setName('')
@@ -120,6 +131,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
       setDatabase('postgres')
       setSsl(false)
       setFilePath('')
+      setConnectionUri('')
     }
   }, [isOpen, initial])
 
@@ -143,8 +155,12 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
       if (user === 'root' || !user) setUser('postgres')
       if (!database) setDatabase('postgres')
     } else if (next === 'mysql') {
-      if (port === '5432' || !port) setPort('3306')
+      if (port === '5432' || port === '27017' || !port) setPort('3306')
       if (user === 'postgres' || !user) setUser('root')
+    } else if (next === 'mongodb') {
+      if (port === '5432' || port === '3306' || !port) setPort('27017')
+      if (!connectionUri && !filePath) setConnectionUri('mongodb://localhost:27017')
+      if (!database || database === 'postgres') setDatabase('test')
     }
   }
 
@@ -154,7 +170,11 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
       name.trim() ||
       (dialect === 'sqlite'
         ? filePath.split(/[/\\]/).pop() || 'SQLite Local'
-        : `${dialect === 'mysql' ? 'MySQL' : 'PostgreSQL'} (${database || host})`)
+        : dialect === 'mongodb'
+          ? filePath
+            ? filePath.split(/[/\\]/).pop() || 'NoSQL JSON'
+            : `MongoDB (${database || 'cluster'})`
+          : `${dialect === 'mysql' ? 'MySQL' : 'PostgreSQL'} (${database || host})`)
 
     if (dialect === 'sqlite') {
       return {
@@ -164,6 +184,19 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
         colorTag,
         database: database.trim() || filePath.split(/[/\\]/).pop() || 'main.sqlite',
         filePath: filePath.trim(),
+        isDemo: initial?.isDemo
+      }
+    }
+
+    if (dialect === 'mongodb') {
+      return {
+        ...(initial?.id ? { id: initial.id } : {}),
+        name: fallbackName,
+        dialect: 'mongodb',
+        colorTag,
+        database: database.trim() || 'nosql',
+        connectionUri: filePath.trim() && !connectionUri.trim() ? undefined : connectionUri.trim(),
+        filePath: !connectionUri.trim() && filePath.trim() ? filePath.trim() : undefined,
         isDemo: initial?.isDemo
       }
     }
@@ -186,6 +219,12 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
   const validate = (): string | null => {
     if (dialect === 'sqlite') {
       if (!filePath.trim()) return 'Selecciona o crea un archivo SQLite.'
+      return null
+    }
+    if (dialect === 'mongodb') {
+      if (!connectionUri.trim() && !filePath.trim()) {
+        return 'Introduce una URI de MongoDB (mongodb://...) o selecciona un archivo JSON NoSQL.'
+      }
       return null
     }
     if (!host.trim()) return 'El host es obligatorio.'
@@ -299,7 +338,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
               <label className="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
                 Motor de base de datos
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {DIALECT_OPTIONS.map((opt) => {
                   const selected = dialect === opt.id
                   return (
@@ -374,7 +413,60 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
             </div>
 
             {/* Connection fields */}
-            {dialect === 'sqlite' ? (
+            {dialect === 'mongodb' ? (
+              <div className="space-y-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                <div className="flex items-center gap-2 text-xs font-medium text-lime-300">
+                  <HardDrive className="h-3.5 w-3.5" />
+                  MongoDB / Atlas o Archivo NoSQL JSON
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-medium text-zinc-400">
+                    URI de conexión (deja vacío si usas archivo JSON local)
+                  </label>
+                  <input
+                    type="text"
+                    value={connectionUri}
+                    onChange={(e) => setConnectionUri(e.target.value)}
+                    placeholder="mongodb://localhost:27017 o mongodb+srv://..."
+                    className="h-9 w-full rounded-lg border border-white/[0.09] bg-obsidian-950 px-3 font-mono text-xs text-zinc-100 placeholder-zinc-600 outline-none focus:border-lime-400/50"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-medium text-zinc-400">
+                    Nombre de la base de datos
+                  </label>
+                  <input
+                    type="text"
+                    value={database}
+                    onChange={(e) => setDatabase(e.target.value)}
+                    placeholder="mi_base_nosql"
+                    className="h-9 w-full rounded-lg border border-white/[0.09] bg-obsidian-950 px-3 text-xs text-zinc-100 placeholder-zinc-600 outline-none focus:border-lime-400/50"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const picked = await onPickSqliteFile('open')
+                      if (picked) {
+                        setFilePath(picked)
+                        setConnectionUri('')
+                        const fn = picked.split(/[/\\]/).pop() || 'nosql.json'
+                        setDatabase(fn)
+                        if (!name.trim()) setName(fn.replace(/\.json$/i, ''))
+                      }
+                    }}
+                    className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 text-xs font-medium text-zinc-200 hover:bg-white/[0.08]"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5 text-lime-400" />
+                    Abrir archivo JSON NoSQL
+                  </button>
+                  {filePath && (
+                    <span className="truncate font-mono text-[11px] text-zinc-400">{filePath}</span>
+                  )}
+                </div>
+              </div>
+            ) : dialect === 'sqlite' ? (
               <div className="space-y-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
                 <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
                   <HardDrive className="h-3.5 w-3.5" />

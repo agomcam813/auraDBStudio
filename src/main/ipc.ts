@@ -5,6 +5,7 @@ import type {
   TableDataRequest
 } from '@shared/types'
 import { ConnectionManager, type SecretBox } from './db/connectionManager'
+import { previewMongoMutations } from './db/mongodbDriver'
 import { previewMutations } from './db/sqlBuilder'
 
 export const DB_IPC_CHANNELS = [
@@ -137,6 +138,9 @@ export function registerDbIpcHandlers(
     if (!config) {
       throw new Error(`Connection not found: ${req.connectionId}`)
     }
+    if (config.dialect === 'mongodb') {
+      return previewMongoMutations(req.mutations, req.table)
+    }
     return previewMutations(req.mutations, req.schema, req.table, config.dialect)
   })
 
@@ -147,7 +151,7 @@ export function registerDbIpcHandlers(
 
   ipcMain.handle('db:pickSqliteFile', async (_event, mode: 'open' | 'create') => {
     const filters = [
-      { name: 'SQLite Database', extensions: ['sqlite', 'sqlite3', 'db'] },
+      { name: 'SQLite / NoSQL JSON', extensions: ['sqlite', 'sqlite3', 'db', 'json'] },
       { name: 'All Files', extensions: ['*'] }
     ]
     if (mode === 'create') {

@@ -2,8 +2,14 @@ import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import type { ConnectionConfig, ConnectionTestResult } from '@shared/types'
-import { ensureDemoDatabase, DEMO_CONNECTION_ID } from './demoSeed'
+import {
+  ensureDemoDatabase,
+  ensureDemoNoSqlDatabase,
+  DEMO_CONNECTION_ID,
+  DEMO_NOSQL_CONNECTION_ID
+} from './demoSeed'
 import type { DatabaseDriver } from './driver'
+import { MongodbDriver } from './mongodbDriver'
 import { MysqlDriver } from './mysqlDriver'
 import { PostgresDriver } from './postgresDriver'
 import { SqliteDriver } from './sqliteDriver'
@@ -28,6 +34,8 @@ function createDriver(config: Partial<ConnectionConfig>): DatabaseDriver {
       return new MysqlDriver(config)
     case 'sqlite':
       return new SqliteDriver(config)
+    case 'mongodb':
+      return new MongodbDriver(config)
     default:
       throw new Error(`Unsupported database dialect: ${String(config.dialect)}`)
   }
@@ -105,20 +113,45 @@ export class ConnectionManager {
 
   async ensureDemoSeeded(): Promise<ConnectionConfig> {
     const { filePath, connection } = await ensureDemoDatabase(this.userDataDir)
+    const { filePath: nosqlPath, connection: nosqlConn } = ensureDemoNoSqlDatabase(this.userDataDir)
     const records = this.readStore()
-    const existingIdx = records.findIndex((r) => r.id === DEMO_CONNECTION_ID || r.isDemo)
+    let changed = false
+
+    const existingIdx = records.findIndex((r) => r.id === DEMO_CONNECTION_ID)
+    let resultConn = connection
     if (existingIdx >= 0) {
       const existing = records[existingIdx]
       if (!existing.filePath || !fs.existsSync(existing.filePath)) {
         records[existingIdx] = { ...existing, filePath, database: connection.database }
-        this.writeStore(records)
+        changed = true
       }
-      return this.deserializeRecord(records[existingIdx])
+      resultConn = this.deserializeRecord(records[existingIdx])
+    } else {
+      records.unshift(this.serializeRecord(connection))
+      changed = true
     }
 
-    records.unshift(this.serializeRecord(connection))
-    this.writeStore(records)
-    return connection
+    const existingNoSqlIdx = records.findIndex((r) => r.id === DEMO_NOSQL_CONNECTION_ID)
+    if (existingNoSqlIdx >= 0) {
+      const existing = records[existingNoSqlIdx]
+      if (!existing.filePath || !fs.existsSync(existing.filePath)) {
+        records[existingNoSqlIdx] = {
+          ...existing,
+          filePath: nosqlPath,
+          database: nosqlConn.database
+        }
+        changed = true
+      }
+    } else {
+      const insertAt = Math.min(1, records.length)
+      records.splice(insertAt, 0, this.serializeRecord(nosqlConn))
+      changed = true
+    }
+
+    if (changed) {
+      this.writeStore(records)
+    }
+    return resultConn
   }
 
   listConnections(): ConnectionConfig[] {

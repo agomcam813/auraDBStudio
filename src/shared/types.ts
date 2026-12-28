@@ -1,4 +1,4 @@
-export type DbDialect = 'postgres' | 'mysql' | 'sqlite'
+export type DbDialect = 'postgres' | 'mysql' | 'sqlite' | 'mongodb'
 
 export interface ConnectionConfig {
   id: string
@@ -12,6 +12,7 @@ export interface ConnectionConfig {
   database: string
   ssl?: boolean
   filePath?: string
+  connectionUri?: string
   isDemo?: boolean
   createdAt: string
 }

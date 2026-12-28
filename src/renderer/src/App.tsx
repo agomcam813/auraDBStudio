@@ -468,11 +468,13 @@ export default function App() {
       const initialSql =
         initialSqlOverride ??
         (firstTable
-          ? `-- Consulta en ${conn?.name ?? 'BD'}\nSELECT * FROM ${
-              dialect === 'sqlite' || firstTable.schema === 'main'
-                ? quoteIfNeeded(firstTable.name, dialect)
-                : `${quoteIfNeeded(firstTable.schema, dialect)}.${quoteIfNeeded(firstTable.name, dialect)}`
-            } LIMIT 50;`
+          ? dialect === 'mongodb'
+            ? `db.${firstTable.name}.find({})`
+            : `-- Consulta en ${conn?.name ?? 'BD'}\nSELECT * FROM ${
+                dialect === 'sqlite' || firstTable.schema === 'main'
+                  ? quoteIfNeeded(firstTable.name, dialect)
+                  : `${quoteIfNeeded(firstTable.schema, dialect)}.${quoteIfNeeded(firstTable.name, dialect)}`
+              } LIMIT 50;`
           : DEFAULT_SQL)
 
       setTabs((prev) => [
