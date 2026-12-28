@@ -42,12 +42,24 @@ describe('release and community files', () => {
     expect(pngBuf.readUInt32BE(16)).toBeGreaterThanOrEqual(512)
     expect(pngBuf.readUInt32BE(20)).toBeGreaterThanOrEqual(512)
 
+    // Verify Windows ICO icon is 256x256 (0 in ICONDIRENTRY represents 256px)
+    const icoBuf = fs.readFileSync(path.join(root, 'resources/icon.ico'))
+    expect(icoBuf.readUInt8(6)).toBe(0)
+    expect(icoBuf.readUInt8(7)).toBe(0)
+    expect(icoBuf.readUInt32BE(22 + 16)).toBe(256)
+    expect(icoBuf.readUInt32BE(22 + 20)).toBe(256)
+
+    // Verify author email exists for Linux .deb packaging
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+    expect(pkg.author).toMatch(/<[^>]+@[^>]+>/)
+
     const builderYml = fs.readFileSync(path.join(root, 'electron-builder.yml'), 'utf8')
     expect(builderYml).toContain('productName: KalyxDB')
     expect(builderYml).toContain('appId: com.kalyxdb.app')
     expect(builderYml).toContain('provider: github')
     expect(builderYml).toContain('AppImage')
     expect(builderYml).toContain('deb')
+    expect(builderYml).toContain('maintainer:')
 
     const releaseYml = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8')
     expect(releaseYml).toContain('shell: bash')

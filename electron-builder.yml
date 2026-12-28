@@ -32,6 +32,7 @@ linux:
     - deb
   icon: resources/icon.png
   category: Development
+  maintainer: "Antonio Gómez Camarena <antoniogomezcamarena2004@gmail.com>"
 publish:
   provider: github
   releaseType: release

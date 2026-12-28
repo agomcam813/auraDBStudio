@@ -2,7 +2,7 @@
   "name": "kalyxdb",
   "version": "0.3.0",
   "description": "KalyxDB — Modern open-source desktop SQL & NoSQL client with ER diagrams, Firebase-style document view, smart color previews, live editing, themes, and auto-updates.",
-  "author": "Antonio Gómez Camarena (agomcam813)",
+  "author": "Antonio Gómez Camarena <antoniogomezcamarena2004@gmail.com>",
   "license": "MIT",
   "homepage": "https://github.com/agomcam813/auraDBStudio#readme",
   "repository": {
