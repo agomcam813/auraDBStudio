@@ -40,9 +40,7 @@ jobs:
         run: npm run build
 
       - name: Package & publish release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: >
-          npx electron-builder --publish always
-          -c.publish.owner=${{ github.repository_owner }}
-          -c.publish.repo=${{ github.event.repository.name }}
+        run: npx electron-builder --publish always

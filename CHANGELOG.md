@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de **AuraDB Studio** se documentan en este archivo siguiendo [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-28
+
+### Añadido
+- **Visualizador NoSQL estilo Firebase Firestore:** vista maestro-detalle de 2 paneles (`Documentos` → `Campos`) con breadcrumb de ruta, etiquetas de tipo (`string`, `number`, `boolean`, `null`, `map`, `array`), swatches de color inline dentro de objetos/arrays anidados, edición inline de campos, `+ Añadir campo`, `+ Nuevo` documento y modo `JSON Raw`.
+- **Soporte MongoDB / NoSQL completo:** conexiones a servidores `mongodb://` / Atlas (`mongodb+srv://`) y archivos `.json` locales con preview de comandos `db.<col>.*`.
+- **Eliminación persistente de bases de datos de prueba:** si eliminas las BD demo (`SQLite` o `NoSQL`), se registra en `demo-state.json` y no vuelven a aparecer al reiniciar la aplicación.
+
+### Corregido
+- **5 Temas visuales completos (`Obsidian`, `Dracula`, `Nord`, `Emerald`, `Daylight`):** eliminados colores fijos en `DataGrid` y diagrama ER; ahora las escalas `obsidian`, `slate` y `zinc` cambian de forma uniforme en toda la app con contraste accesible en modo claro.
+- **CI/CD de Releases en GitHub Actions:**
+  - Icono `resources/icon.png` ampliado a `512x512` (corrige el error de compilación en **macOS**).
+  - Configuración `publish.owner` / `publish.repo` movida a `electron-builder.yml` y paso de publicación con `shell: bash` (corrige el error `ENOENT` en **Windows**).
+  - Targets de **Linux** ampliados a `.AppImage` y `.deb`.
+- Enlaces, badges y metadatos actualizados a `https://github.com/agomcam813/auraDBStudio`.
+
 ## [0.1.0] - 2026-12-28
 
 ### Añadido

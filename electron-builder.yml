@@ -29,8 +29,11 @@ mac:
 linux:
   target:
     - AppImage
+    - deb
   icon: resources/icon.png
   category: Development
 publish:
   provider: github
+  owner: agomcam813
+  repo: auraDBStudio
   releaseType: release

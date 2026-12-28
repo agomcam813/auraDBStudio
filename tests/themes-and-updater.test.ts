@@ -18,7 +18,7 @@ describe('theme system', () => {
 describe('release and community files', () => {
   const root = path.resolve(__dirname, '..')
 
-  it('includes electron-builder.yml, workflows, and open-source docs', () => {
+  it('includes valid 512px PNG icon, electron-builder.yml, workflows, and open-source docs', () => {
     const required = [
       'electron-builder.yml',
       'resources/icon.ico',
@@ -37,8 +37,20 @@ describe('release and community files', () => {
       expect(fs.existsSync(path.join(root, rel)), `Missing ${rel}`).toBe(true)
     }
 
+    // Verify macOS/Linux PNG icon is at least 512x512 by reading PNG IHDR header
+    const pngBuf = fs.readFileSync(path.join(root, 'resources/icon.png'))
+    expect(pngBuf.readUInt32BE(16)).toBeGreaterThanOrEqual(512)
+    expect(pngBuf.readUInt32BE(20)).toBeGreaterThanOrEqual(512)
+
+    const builderYml = fs.readFileSync(path.join(root, 'electron-builder.yml'), 'utf8')
+    expect(builderYml).toContain('owner: agomcam813')
+    expect(builderYml).toContain('repo: auraDBStudio')
+    expect(builderYml).toContain('AppImage')
+    expect(builderYml).toContain('deb')
+
     const releaseYml = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8')
-    expect(releaseYml).toContain('electron-builder --publish always')
-    expect(releaseYml).toContain('github.repository_owner')
+    expect(releaseYml).toContain('shell: bash')
+    expect(releaseYml).toContain('npx electron-builder --publish always')
+    expect(releaseYml).not.toContain('-c.publish.')
   })
 })

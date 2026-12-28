@@ -1,15 +1,26 @@
 {
   "name": "auradb-studio",
   "version": "0.1.0",
-  "description": "Modern open-source desktop SQL client with ER diagrams, smart color previews, live editing, themes, and auto-updates.",
+  "description": "Modern open-source desktop SQL & NoSQL client with ER diagrams, Firebase-style document view, smart color previews, live editing, themes, and auto-updates.",
   "author": "Antonio Gómez Camarena (agomcam813)",
   "license": "MIT",
+  "homepage": "https://github.com/agomcam813/auraDBStudio#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/agomcam813/auraDBStudio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/agomcam813/auraDBStudio/issues"
+  },
   "keywords": [
     "sql-client",
+    "nosql",
+    "mongodb",
     "postgresql",
     "mysql",
     "sqlite",
     "er-diagram",
+    "firestore-style",
     "database-gui",
     "electron",
     "react",

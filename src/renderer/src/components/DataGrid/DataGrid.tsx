@@ -1105,8 +1105,10 @@ export function DataGrid({
             <NoSqlDocumentView
               rows={nosqlRows}
               primaryKeys={primaryKeys}
+              collectionName={title ?? table ?? 'colección'}
               editable={canMutateExisting || canEdit}
               nativeObjects={dialect === 'mongodb'}
+              onAddDocument={canEdit ? handleAddRow : undefined}
               onStageDocumentChange={(rowKey, updatedFields, isDraft) => {
                 for (const [colName, val] of Object.entries(updatedFields)) {
                   handleStageCellValue(rowKey, colName, val, isDraft)

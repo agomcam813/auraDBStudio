@@ -25,6 +25,7 @@ interface StoredConnection extends Omit<ConnectionConfig, 'password'> {
 }
 
 const CONNECTIONS_FILENAME = 'connections.json'
+const DEMO_STATE_FILENAME = 'demo-state.json'
 
 function createDriver(config: Partial<ConnectionConfig>): DatabaseDriver {
   switch (config.dialect) {
@@ -44,13 +45,40 @@ function createDriver(config: Partial<ConnectionConfig>): DatabaseDriver {
 export class ConnectionManager {
   private readonly userDataDir: string
   private readonly storePath: string
+  private readonly demoStatePath: string
   private readonly secretBox?: SecretBox
   private readonly drivers = new Map<string, DatabaseDriver>()
 
   constructor(userDataDir: string, secretBox?: SecretBox) {
     this.userDataDir = userDataDir
     this.storePath = path.join(userDataDir, CONNECTIONS_FILENAME)
+    this.demoStatePath = path.join(userDataDir, DEMO_STATE_FILENAME)
     this.secretBox = secretBox
+  }
+
+  private readDismissedDemoIds(): Set<string> {
+    try {
+      if (!fs.existsSync(this.demoStatePath)) return new Set()
+      const raw = fs.readFileSync(this.demoStatePath, 'utf-8')
+      const parsed = JSON.parse(raw) as { dismissedDemoIds?: unknown }
+      if (Array.isArray(parsed.dismissedDemoIds)) {
+        return new Set(parsed.dismissedDemoIds.map(String))
+      }
+      return new Set()
+    } catch {
+      return new Set()
+    }
+  }
+
+  private markDemoDismissed(id: string): void {
+    const dismissed = this.readDismissedDemoIds()
+    dismissed.add(id)
+    fs.mkdirSync(this.userDataDir, { recursive: true })
+    fs.writeFileSync(
+      this.demoStatePath,
+      JSON.stringify({ dismissedDemoIds: Array.from(dismissed) }, null, 2),
+      'utf-8'
+    )
   }
 
   private readStore(): StoredConnection[] {
@@ -111,41 +139,49 @@ export class ConnectionManager {
     return { ...rest, password }
   }
 
-  async ensureDemoSeeded(): Promise<ConnectionConfig> {
-    const { filePath, connection } = await ensureDemoDatabase(this.userDataDir)
-    const { filePath: nosqlPath, connection: nosqlConn } = ensureDemoNoSqlDatabase(this.userDataDir)
+  async ensureDemoSeeded(): Promise<ConnectionConfig | null> {
+    const dismissed = this.readDismissedDemoIds()
     const records = this.readStore()
     let changed = false
+    let resultConn: ConnectionConfig | null = null
 
-    const existingIdx = records.findIndex((r) => r.id === DEMO_CONNECTION_ID)
-    let resultConn = connection
-    if (existingIdx >= 0) {
-      const existing = records[existingIdx]
-      if (!existing.filePath || !fs.existsSync(existing.filePath)) {
-        records[existingIdx] = { ...existing, filePath, database: connection.database }
+    if (!dismissed.has(DEMO_CONNECTION_ID)) {
+      const { filePath, connection } = await ensureDemoDatabase(this.userDataDir)
+      const existingIdx = records.findIndex((r) => r.id === DEMO_CONNECTION_ID)
+      if (existingIdx >= 0) {
+        const existing = records[existingIdx]
+        if (!existing.filePath || !fs.existsSync(existing.filePath)) {
+          records[existingIdx] = { ...existing, filePath, database: connection.database }
+          changed = true
+        }
+        resultConn = this.deserializeRecord(records[existingIdx])
+      } else {
+        records.unshift(this.serializeRecord(connection))
         changed = true
+        resultConn = connection
       }
-      resultConn = this.deserializeRecord(records[existingIdx])
-    } else {
-      records.unshift(this.serializeRecord(connection))
-      changed = true
     }
 
-    const existingNoSqlIdx = records.findIndex((r) => r.id === DEMO_NOSQL_CONNECTION_ID)
-    if (existingNoSqlIdx >= 0) {
-      const existing = records[existingNoSqlIdx]
-      if (!existing.filePath || !fs.existsSync(existing.filePath)) {
-        records[existingNoSqlIdx] = {
-          ...existing,
-          filePath: nosqlPath,
-          database: nosqlConn.database
+    if (!dismissed.has(DEMO_NOSQL_CONNECTION_ID)) {
+      const { filePath: nosqlPath, connection: nosqlConn } = ensureDemoNoSqlDatabase(this.userDataDir)
+      const existingNoSqlIdx = records.findIndex((r) => r.id === DEMO_NOSQL_CONNECTION_ID)
+      if (existingNoSqlIdx >= 0) {
+        const existing = records[existingNoSqlIdx]
+        if (!existing.filePath || !fs.existsSync(existing.filePath)) {
+          records[existingNoSqlIdx] = {
+            ...existing,
+            filePath: nosqlPath,
+            database: nosqlConn.database
+          }
+          changed = true
         }
+        if (!resultConn) resultConn = this.deserializeRecord(records[existingNoSqlIdx])
+      } else {
+        const insertAt = Math.min(1, records.length)
+        records.splice(insertAt, 0, this.serializeRecord(nosqlConn))
         changed = true
+        if (!resultConn) resultConn = nosqlConn
       }
-    } else {
-      const insertAt = Math.min(1, records.length)
-      records.splice(insertAt, 0, this.serializeRecord(nosqlConn))
-      changed = true
     }
 
     if (changed) {
@@ -195,7 +231,16 @@ export class ConnectionManager {
 
   async deleteConnection(id: string): Promise<void> {
     await this.disconnect(id)
-    const records = this.readStore().filter((r) => r.id !== id)
+    const current = this.readStore()
+    const target = current.find((r) => r.id === id)
+    if (
+      target?.isDemo ||
+      id === DEMO_CONNECTION_ID ||
+      id === DEMO_NOSQL_CONNECTION_ID
+    ) {
+      this.markDemoDismissed(id)
+    }
+    const records = current.filter((r) => r.id !== id)
     this.writeStore(records)
   }
 

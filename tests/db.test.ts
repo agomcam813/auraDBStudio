@@ -318,7 +318,7 @@ describe('SqliteDriver + ensureDemoDatabase end-to-end', () => {
 
     const manager = new ConnectionManager(tmpDir, secretBox)
     const demo = await manager.ensureDemoSeeded()
-    expect(demo.isDemo).toBe(true)
+    expect(demo?.isDemo).toBe(true)
 
     const saved = await manager.saveConnection({
       name: 'Local PG',
@@ -338,11 +338,17 @@ describe('SqliteDriver + ensureDemoDatabase end-to-end', () => {
     const listed = manager.listConnections()
     expect(listed.find((c) => c.id === saved.id)?.password).toBe('super-secret-password')
 
-    // Connect demo sqlite and verify delete disconnects cleanly
-    const connectRes = await manager.connect(demo.id)
+    // Connect demo sqlite and verify delete disconnects cleanly and stays deleted on re-seed
+    const connectRes = await manager.connect(demo!.id)
     expect(connectRes.ok).toBe(true)
-    await manager.deleteConnection(demo.id)
-    expect(manager.getConnection(demo.id)).toBeUndefined()
+    await manager.deleteConnection(demo!.id)
+    expect(manager.getConnection(demo!.id)).toBeUndefined()
+
+    const managerRestart = new ConnectionManager(tmpDir, secretBox)
+    await managerRestart.ensureDemoSeeded()
+    expect(managerRestart.getConnection(demo!.id)).toBeUndefined()
+
     await manager.disconnectAll()
+    await managerRestart.disconnectAll()
   })
 })
