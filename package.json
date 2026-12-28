@@ -1,6 +1,6 @@
 {
   "name": "auradb-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Modern open-source desktop SQL & NoSQL client with ER diagrams, Firebase-style document view, smart color previews, live editing, themes, and auto-updates.",
   "author": "Antonio Gómez Camarena (agomcam813)",
   "license": "MIT",
