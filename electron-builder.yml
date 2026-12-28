@@ -1,0 +1,36 @@
+appId: com.auradb.studio
+productName: AuraDB Studio
+asar: true
+asarUnpack:
+  - "**/node_modules/sql.js/dist/*.wasm"
+directories:
+  output: release
+files:
+  - out/**/*
+  - resources/**/*
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+mac:
+  target:
+    - dmg
+    - zip
+  icon: resources/icon.png
+  category: public.app-category.developer-tools
+linux:
+  target:
+    - AppImage
+  icon: resources/icon.png
+  category: Development
+publish:
+  provider: github
+  releaseType: release
