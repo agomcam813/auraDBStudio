@@ -5,8 +5,8 @@
 **Cliente SQL y NoSQL de escritorio moderno, rápido y open-source.**  
 Diagramas ER interactivos (`1:1`, `N:1`, `N:M`), explorador NoSQL estilo **Firebase Firestore**, vista previa inteligente de colores, autocompletado SQL con alias, edición transaccional en directo, 5 temas visuales completos y auto-actualizaciones vía GitHub Releases.
 
-![CI](https://img.shields.io/github/actions/workflow/status/agomcam813/auraDBStudio/ci.yml?branch=master&style=flat-square&label=CI)
-![Release](https://img.shields.io/github/v/release/agomcam813/auraDBStudio?style=flat-square&label=Release)
+![CI](https://img.shields.io/github/actions/workflow/status/agomcam813/kalyxDB/ci.yml?branch=master&style=flat-square&label=CI)
+![Release](https://img.shields.io/github/v/release/agomcam813/kalyxDB?style=flat-square&label=Release)
 ![Electron](https://img.shields.io/badge/Electron-35-47848F?style=flat-square&logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -39,7 +39,7 @@ Diagramas ER interactivos (`1:1`, `N:1`, `N:M`), explorador NoSQL estilo **Fireb
 
 ## Descarga e instalación
 
-Descarga el instalador para tu sistema operativo desde la sección [Releases](https://github.com/agomcam813/auraDBStudio/releases):
+Descarga el instalador para tu sistema operativo desde la sección [Releases](https://github.com/agomcam813/kalyxDB/releases):
 
 | Plataforma | Formato |
 | --- | --- |
@@ -50,8 +50,8 @@ Descarga el instalador para tu sistema operativo desde la sección [Releases](ht
 ## Desarrollo local
 
 ```bash
-git clone https://github.com/agomcam813/auraDBStudio.git
-cd auraDBStudio
+git clone https://github.com/agomcam813/kalyxDB.git
+cd kalyxDB
 npm install
 npm run dev
 ```
