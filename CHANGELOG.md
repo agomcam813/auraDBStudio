@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de **KalyxDB** (anteriormente AuraDB Studio) se documentan en este archivo siguiendo [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-29
+
+### Añadido
+- **Autocompletado en el filtro `WHERE`:** nuevo componente `WhereFilterInput` con sugerencias contextuales de columnas (con comillas automáticas según dialecto), operadores (`=`, `!=`, `LIKE`, `ILIKE`, `IS NULL`, `IS NOT NULL`, `IN`, `BETWEEN`), valores de ejemplo de las filas cargadas y operadores lógicos (`AND`, `OR`, `NOT`). Navegación con `↑`/`↓`, inserción con `Tab` y envío con `Enter`.
+- **Carpetas desplegables en el lateral:** `Tablas`, `Vistas` y `Restricciones` ahora aparecen como secciones independientes bajo cada esquema SQL. Al pulsar `Vistas` o `Restricciones` se abre directamente su pestaña en la vista del esquema, y al pulsar una restricción (`PK`, `FK`, `UQ`, `CK`) se abre la estructura de su tabla. Precarga automática de detalles del esquema al conectar.
+
+### Corregido
+- **Toggle `Tabla | NoSQL` según motor de BD:** ocultado en bases de datos relacionales (`PostgreSQL`, `MySQL`, `SQLite`) para mostrar únicamente la vista de tabla; visible y por defecto en modo documentos para `MongoDB`. También propagado el `dialect` a los resultados del editor SQL.
+
 ## [0.3.0] - 2026-12-28
 
 ### Cambiado
