@@ -1,6 +1,6 @@
 {
   "name": "kalyxdb",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "KalyxDB — Modern open-source desktop SQL & NoSQL client with ER diagrams, Firebase-style document view, smart color previews, live editing, themes, and auto-updates.",
   "author": "Antonio Gómez Camarena <antoniogomezcamarena2004@gmail.com>",
   "license": "MIT",
