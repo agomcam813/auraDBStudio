@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Columns3,
   Database,
-  Filter,
   KeyRound,
   Loader2,
   Palette,
@@ -32,6 +31,7 @@ import { AutoRefreshControl } from './AutoRefreshControl'
 import { ColorCell } from './ColorCell'
 import { StagedChangesBar } from './StagedChangesBar'
 import { NoSqlDocumentView, type NoSqlDocumentRow } from './NoSqlDocumentView'
+import { WhereFilterInput } from './WhereFilterInput'
 
 export interface DataGridProps {
   data: QueryResult | null
@@ -243,9 +243,10 @@ export function DataGrid({
   const canEdit = Boolean(editable && data?.editable !== false && columns.length > 0)
   const canMutateExisting = canEdit && primaryKeys.length > 0
 
+  const isNoSql = dialect === 'mongodb'
   const [whereDraft, setWhereDraft] = useState(whereClause)
   const [viewMode, setViewMode] = useState<'table' | 'nosql'>(
-    dialect === 'mongodb' ? 'nosql' : 'table'
+    isNoSql ? 'nosql' : 'table'
   )
   const [selectedRowKeys, setSelectedRowKeys] = useState<Set<string>>(() => new Set())
   const [focusedCell, setFocusedCell] = useState<{ rowKey: string; column: string } | null>(null)
@@ -274,8 +275,8 @@ export function DataGrid({
   }, [whereClause])
 
   useEffect(() => {
-    setViewMode(dialect === 'mongodb' ? 'nosql' : 'table')
-  }, [dialect])
+    setViewMode(isNoSql ? 'nosql' : 'table')
+  }, [isNoSql])
 
   const showBanner = useCallback((kind: 'success' | 'error', message: string) => {
     if (bannerTimerRef.current) {
@@ -876,35 +877,14 @@ export function DataGrid({
           )}
 
           {onWhereChange && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                onWhereChange(whereDraft.trim())
-              }}
-              className="relative flex min-w-[180px] max-w-md flex-1 items-center"
-            >
-              <Filter className="pointer-events-none absolute left-2.5 h-3 w-3 text-slate-500" />
-              <input
-                type="text"
-                value={whereDraft}
-                onChange={(e) => setWhereDraft(e.target.value)}
-                placeholder="WHERE condicion... (Enter)"
-                className="h-7 w-full rounded-lg border border-slate-700/80 bg-slate-900/90 pl-7 pr-7 font-mono text-[11.5px] text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/40"
-              />
-              {whereDraft && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWhereDraft('')
-                    onWhereChange('')
-                  }}
-                  className="absolute right-2 rounded p-0.5 text-slate-500 hover:text-slate-200"
-                  title="Limpiar filtro"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-            </form>
+            <WhereFilterInput
+              value={whereDraft}
+              columns={columns}
+              rows={rows}
+              dialect={dialect}
+              onChange={setWhereDraft}
+              onSubmit={(val) => onWhereChange(val)}
+            />
           )}
 
           {canEdit && (
@@ -981,7 +961,7 @@ export function DataGrid({
             />
           )}
 
-          {columns.length > 0 && (
+          {isNoSql && columns.length > 0 && (
             <div className="inline-flex items-center overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900 p-0.5">
               <button
                 type="button"
@@ -1101,7 +1081,7 @@ export function DataGrid({
                 </p>
               )}
             </div>
-          ) : viewMode === 'nosql' ? (
+          ) : isNoSql && viewMode === 'nosql' ? (
             <NoSqlDocumentView
               rows={nosqlRows}
               primaryKeys={primaryKeys}

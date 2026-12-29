@@ -33,6 +33,7 @@ export interface SchemaOverviewPaneProps {
   details: SchemaDetails | null
   loading?: boolean
   error?: string | null
+  initialSubTab?: SubTab
   onRefresh: () => void
   onOpenTableData: (schema: string, table: string) => void
   onOpenTableStructure: (schema: string, table: string) => void
@@ -213,12 +214,17 @@ export const SchemaOverviewPane: React.FC<SchemaOverviewPaneProps> = ({
   details,
   loading = false,
   error = null,
+  initialSubTab = 'er',
   onRefresh,
   onOpenTableData,
   onOpenTableStructure,
   onRunSqlInNewTab
 }) => {
-  const [subTab, setSubTab] = useState<SubTab>('er')
+  const [subTab, setSubTab] = useState<SubTab>(initialSubTab)
+
+  useEffect(() => {
+    setSubTab(initialSubTab)
+  }, [initialSubTab])
   const [search, setSearch] = useState('')
   const [constraintFilter, setConstraintFilter] = useState<'ALL' | ConstraintType>('ALL')
   const [copiedKey, setCopiedKey] = useState<string | null>(null)

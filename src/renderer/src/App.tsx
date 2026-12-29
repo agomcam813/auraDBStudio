@@ -363,7 +363,7 @@ export default function App() {
   )
 
   const openSchemaOverview = useCallback(
-    (schema: string) => {
+    (schema: string, subTab: 'er' | 'views' | 'constraints' = 'er') => {
       if (!activeConnectionId) return
       const existing = tabsRef.current.find(
         (t) =>
@@ -372,6 +372,9 @@ export default function App() {
           t.schema === schema
       )
       if (existing) {
+        setTabs((prev) =>
+          prev.map((t) => (t.id === existing.id ? { ...t, schemaSubTab: subTab } : t))
+        )
         setActiveTabId(existing.id)
         return
       }
@@ -383,7 +386,8 @@ export default function App() {
           type: 'schema',
           title: `${schema} · esquema`,
           connectionId: activeConnectionId,
-          schema
+          schema,
+          schemaSubTab: subTab
         }
       ])
       setActiveTabId(tabId)
@@ -522,6 +526,13 @@ export default function App() {
         notify(`Conectado (${res.latencyMs} ms)`)
         const schemas = await loadSchemas(connId)
         void loadDatabaseAdminInfo(connId, true)
+        const conn = connections.find((c) => c.id === connId)
+        if (conn?.dialect !== 'mongodb') {
+          const firstSchemaName = schemas[0]?.name
+          if (firstSchemaName) {
+            void loadSchemaDetails(connId, firstSchemaName, true)
+          }
+        }
         if (openDefaultTable) {
           const firstSchema = schemas[0]
           const preferred =
@@ -551,7 +562,7 @@ export default function App() {
         setConnectingId(null)
       }
     },
-    [fetchTableData, loadDatabaseAdminInfo, loadSchemas, notify]
+    [connections, fetchTableData, loadDatabaseAdminInfo, loadSchemaDetails, loadSchemas, notify]
   )
 
   useEffect(() => {
@@ -748,18 +759,33 @@ export default function App() {
     [activeConnection, activeTab, connections]
   )
 
+  const activeSchemaDetailsBySchema = useMemo(() => {
+    const out: Record<string, SchemaDetails> = {}
+    if (!activeConnectionId) return out
+    const prefix = `${activeConnectionId}\0`
+    for (const [key, val] of Object.entries(schemaDetailsByKey)) {
+      if (key.startsWith(prefix)) {
+        out[key.slice(prefix.length)] = val
+      }
+    }
+    return out
+  }, [activeConnectionId, schemaDetailsByKey])
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
           connections={connections}
           activeConnectionId={activeConnectionId}
+          activeDialect={activeConnection?.dialect}
           connectedIds={connectedIds}
           connectingId={connectingId}
           schemas={activeSchemas}
+          schemaDetailsBySchema={activeSchemaDetailsBySchema}
           loadingSchemas={loadingSchemas}
           activeTable={activeTableRef}
           activeSchema={activeTab?.type === 'schema' ? activeTab.schema ?? null : null}
+          activeSchemaSubTab={activeTab?.type === 'schema' ? activeTab.schemaSubTab ?? 'er' : null}
           onSelectConnection={(id) => {
             if (connectedIds.has(id)) {
               setActiveConnectionId(id)
@@ -781,10 +807,18 @@ export default function App() {
           onOpenTableData={(schema, table) => openTableData(schema, table)}
           onOpenTableStructure={openTableStructure}
           onOpenSchemaOverview={openSchemaOverview}
+          onLoadSchemaDetails={(schema) => {
+            if (activeConnectionId) void loadSchemaDetails(activeConnectionId, schema, true)
+          }}
           onOpenAdminSection={openAdminSection}
           onNewQueryTab={() => openNewQueryTab()}
           onRefreshSchemas={() => {
-            if (activeConnectionId) void loadSchemas(activeConnectionId)
+            if (activeConnectionId) {
+              void loadSchemas(activeConnectionId)
+              for (const s of activeSchemas) {
+                void loadSchemaDetails(activeConnectionId, s.name, true)
+              }
+            }
           }}
         />
 
@@ -966,6 +1000,7 @@ export default function App() {
                         loading={st.executing}
                         error={st.error}
                         editable={false}
+                        dialect={tabConnection?.dialect ?? 'sqlite'}
                         compact={true}
                         showAutoRefresh={true}
                         autoRefreshDefaultEnabled={false}
@@ -1022,6 +1057,7 @@ export default function App() {
                     details={schemaDetailsByKey[key] ?? null}
                     loading={schemaLoadingKeys.has(key)}
                     error={schemaErrorByKey[key] ?? null}
+                    initialSubTab={activeTab.schemaSubTab ?? 'er'}
                     onRefresh={() => void loadSchemaDetails(connId, schema)}
                     onOpenTableData={(s, t) => openTableData(s, t, connId)}
                     onOpenTableStructure={(s, t) => openTableStructure(s, t)}

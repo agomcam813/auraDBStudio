@@ -10,6 +10,7 @@ export interface WorkspaceTab {
   connectionId: string
   schema?: string
   table?: string
+  schemaSubTab?: 'er' | 'views' | 'constraints'
   adminSection?: 'storage' | 'roles' | 'events'
   dirty?: boolean
 }

@@ -14,31 +14,36 @@ import {
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   Sparkles,
   Table2,
   Trash2,
   Users,
   X
 } from 'lucide-react'
-import type { ConnectionConfig, DbDialect, SchemaItem } from '@shared/types'
+import type { ConnectionConfig, ConstraintType, DbDialect, SchemaDetails, SchemaItem } from '@shared/types'
 import type { AdminSection } from '../AdminView/DatabaseAdminPane'
 
 export interface SidebarProps {
   connections: ConnectionConfig[]
   activeConnectionId: string | null
+  activeDialect?: DbDialect
   connectedIds: Set<string>
   connectingId?: string | null
   schemas: SchemaItem[]
+  schemaDetailsBySchema?: Record<string, SchemaDetails>
   loadingSchemas?: boolean
   activeTable?: { schema: string; table: string } | null
   activeSchema?: string | null
+  activeSchemaSubTab?: 'er' | 'views' | 'constraints' | null
   onSelectConnection: (id: string) => void
   onNewConnection: () => void
   onEditConnection: (conn: ConnectionConfig) => void
   onDeleteConnection: (id: string) => void
   onOpenTableData: (schema: string, table: string) => void
   onOpenTableStructure: (schema: string, table: string) => void
-  onOpenSchemaOverview: (schema: string) => void
+  onOpenSchemaOverview: (schema: string, subTab?: 'er' | 'views' | 'constraints') => void
+  onLoadSchemaDetails?: (schema: string) => void
   onOpenAdminSection: (section: AdminSection) => void
   onNewQueryTab: () => void
   onRefreshSchemas: () => void
@@ -74,15 +79,37 @@ function formatRowCount(count?: number): string | null {
   return String(count)
 }
 
+const CONSTRAINT_SHORT_BADGE: Record<ConstraintType, { code: string; className: string }> = {
+  'PRIMARY KEY': {
+    code: 'PK',
+    className: 'bg-amber-500/15 text-amber-300 border-amber-400/25'
+  },
+  'FOREIGN KEY': {
+    code: 'FK',
+    className: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/25'
+  },
+  UNIQUE: {
+    code: 'UQ',
+    className: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/25'
+  },
+  CHECK: {
+    code: 'CK',
+    className: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25'
+  }
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({
   connections,
   activeConnectionId,
+  activeDialect,
   connectedIds,
   connectingId = null,
   schemas,
+  schemaDetailsBySchema = {},
   loadingSchemas = false,
   activeTable = null,
   activeSchema = null,
+  activeSchemaSubTab = null,
   onSelectConnection,
   onNewConnection,
   onEditConnection,
@@ -90,20 +117,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenTableData,
   onOpenTableStructure,
   onOpenSchemaOverview,
+  onLoadSchemaDetails,
   onOpenAdminSection,
   onNewQueryTab,
   onRefreshSchemas
 }) => {
   const [search, setSearch] = useState('')
   const [collapsedSchemas, setCollapsedSchemas] = useState<Set<string>>(() => new Set())
+  const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(() => new Set())
+  const [expandedConstraintFolders, setExpandedConstraintFolders] = useState<Set<string>>(
+    () => new Set()
+  )
+  const isNoSql = activeDialect === 'mongodb'
 
   const toggleSchema = (schemaName: string): void => {
     setCollapsedSchemas((prev) => {
       const next = new Set(prev)
       if (next.has(schemaName)) {
         next.delete(schemaName)
+        onLoadSchemaDetails?.(schemaName)
       } else {
         next.add(schemaName)
+      }
+      return next
+    })
+  }
+
+  const toggleFolder = (key: string): void => {
+    setCollapsedFolders((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  const toggleConstraintsFolder = (schemaName: string): void => {
+    setExpandedConstraintFolders((prev) => {
+      const next = new Set(prev)
+      if (next.has(schemaName)) {
+        next.delete(schemaName)
+      } else {
+        next.add(schemaName)
+        if (!schemaDetailsBySchema[schemaName]) {
+          onLoadSchemaDetails?.(schemaName)
+        }
       }
       return next
     })
@@ -488,21 +546,217 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     {!isCollapsed && (
                       <div className="ml-3 flex flex-col gap-0.5 border-l border-white/[0.06] pl-2 pt-0.5">
-                        {onlyViews.length > 0 ? (
-                          <>
-                            {onlyTables.length > 0 && (
-                              <div className="px-1.5 pt-1 pb-0.5 text-[9.5px] font-semibold tracking-wider text-zinc-600 uppercase">
-                                Tablas ({onlyTables.length})
-                              </div>
-                            )}
-                            {onlyTables.map(renderItem)}
-                            <div className="px-1.5 pt-1.5 pb-0.5 text-[9.5px] font-semibold tracking-wider text-cyan-500/70 uppercase">
-                              Vistas ({onlyViews.length})
-                            </div>
-                            {onlyViews.map(renderItem)}
-                          </>
-                        ) : (
+                        {isNoSql ? (
                           schema.tables.map(renderItem)
+                        ) : (
+                          <>
+                            {/* Tablas folder */}
+                            {(() => {
+                              const tablesKey = `${schema.name}\0tables`
+                              const tablesCollapsed = !isSearching && collapsedFolders.has(tablesKey)
+                              return (
+                                <div className="flex flex-col">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleFolder(tablesKey)}
+                                    className="group flex h-6.5 items-center gap-1 rounded-md px-1 text-[11px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-zinc-200"
+                                  >
+                                    {tablesCollapsed ? (
+                                      <ChevronRight className="h-3 w-3 shrink-0 text-zinc-500" />
+                                    ) : (
+                                      <ChevronDown className="h-3 w-3 shrink-0 text-zinc-500" />
+                                    )}
+                                    <Table2 className="h-3 w-3 shrink-0 text-indigo-400/80" />
+                                    <span className="truncate">Tablas</span>
+                                    <span className="ml-auto shrink-0 rounded bg-white/[0.04] px-1 py-px font-mono text-[9.5px] text-zinc-500 tabular-nums">
+                                      {onlyTables.length}
+                                    </span>
+                                  </button>
+                                  {!tablesCollapsed && (
+                                    <div className="ml-2.5 flex flex-col gap-0.5 border-l border-white/[0.05] pl-1.5 pt-0.5">
+                                      {onlyTables.length > 0 ? (
+                                        onlyTables.map(renderItem)
+                                      ) : (
+                                        <span className="px-1.5 py-1 text-[10.5px] text-zinc-600">
+                                          Sin tablas
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            })()}
+
+                            {/* Vistas folder */}
+                            {(() => {
+                              const viewsKey = `${schema.name}\0views`
+                              const viewsCollapsed =
+                                !isSearching &&
+                                (collapsedFolders.has(viewsKey) ||
+                                  (onlyViews.length === 0 && !collapsedFolders.has(`${viewsKey}:open`)))
+                              const isViewsActive =
+                                isSchemaActive && activeSchemaSubTab === 'views'
+                              return (
+                                <div className="flex flex-col">
+                                  <div
+                                    className={`group flex h-6.5 items-center gap-1 rounded-md px-1 text-[11px] font-medium transition-colors ${
+                                      isViewsActive
+                                        ? 'bg-cyan-500/15 text-cyan-200'
+                                        : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                                    }`}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (onlyViews.length === 0) {
+                                          toggleFolder(`${viewsKey}:open`)
+                                        } else {
+                                          toggleFolder(viewsKey)
+                                        }
+                                      }}
+                                      title={viewsCollapsed ? 'Expandir vistas' : 'Contraer vistas'}
+                                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-zinc-500 hover:text-zinc-200"
+                                    >
+                                      {viewsCollapsed ? (
+                                        <ChevronRight className="h-3 w-3" />
+                                      ) : (
+                                        <ChevronDown className="h-3 w-3" />
+                                      )}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenSchemaOverview(schema.name, 'views')}
+                                      title={`Ver todas las vistas de ${schema.name}`}
+                                      className="flex min-w-0 flex-1 items-center gap-1 text-left"
+                                    >
+                                      <Eye className="h-3 w-3 shrink-0 text-cyan-400/80" />
+                                      <span className="truncate">Vistas</span>
+                                    </button>
+                                    <span className="shrink-0 rounded bg-white/[0.04] px-1 py-px font-mono text-[9.5px] text-zinc-500 tabular-nums">
+                                      {onlyViews.length}
+                                    </span>
+                                  </div>
+                                  {!viewsCollapsed && (
+                                    <div className="ml-2.5 flex flex-col gap-0.5 border-l border-white/[0.05] pl-1.5 pt-0.5">
+                                      {onlyViews.length > 0 ? (
+                                        onlyViews.map(renderItem)
+                                      ) : (
+                                        <span className="px-1.5 py-1 text-[10.5px] text-zinc-600">
+                                          Sin vistas
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            })()}
+
+                            {/* Restricciones folder */}
+                            {(() => {
+                              const details = schemaDetailsBySchema[schema.name]
+                              const allConstraints = details?.constraints ?? []
+                              const q = search.trim().toLowerCase()
+                              const visibleConstraints = isSearching
+                                ? allConstraints.filter(
+                                    (c) =>
+                                      c.name.toLowerCase().includes(q) ||
+                                      c.table.toLowerCase().includes(q) ||
+                                      c.columns.some((col) => col.toLowerCase().includes(q))
+                                  )
+                                : allConstraints
+                              const constraintsExpanded =
+                                expandedConstraintFolders.has(schema.name) ||
+                                (isSearching && visibleConstraints.length > 0)
+                              const isConstraintsActive =
+                                isSchemaActive && activeSchemaSubTab === 'constraints'
+
+                              return (
+                                <div className="flex flex-col">
+                                  <div
+                                    className={`group flex h-6.5 items-center gap-1 rounded-md px-1 text-[11px] font-medium transition-colors ${
+                                      isConstraintsActive
+                                        ? 'bg-emerald-500/15 text-emerald-200'
+                                        : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                                    }`}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleConstraintsFolder(schema.name)}
+                                      title={
+                                        constraintsExpanded
+                                          ? 'Contraer restricciones'
+                                          : 'Expandir restricciones'
+                                      }
+                                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-zinc-500 hover:text-zinc-200"
+                                    >
+                                      {constraintsExpanded ? (
+                                        <ChevronDown className="h-3 w-3" />
+                                      ) : (
+                                        <ChevronRight className="h-3 w-3" />
+                                      )}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onOpenSchemaOverview(schema.name, 'constraints')
+                                      }
+                                      title={`Ver todas las restricciones de ${schema.name}`}
+                                      className="flex min-w-0 flex-1 items-center gap-1 text-left"
+                                    >
+                                      <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-400/80" />
+                                      <span className="truncate">Restricciones</span>
+                                    </button>
+                                    {details && (
+                                      <span className="shrink-0 rounded bg-white/[0.04] px-1 py-px font-mono text-[9.5px] text-zinc-500 tabular-nums">
+                                        {allConstraints.length}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {constraintsExpanded && (
+                                    <div className="ml-2.5 flex flex-col gap-0.5 border-l border-white/[0.05] pl-1.5 pt-0.5">
+                                      {!details ? (
+                                        <span className="flex items-center gap-1.5 px-1.5 py-1 text-[10.5px] text-zinc-500">
+                                          <Loader2 className="h-2.5 w-2.5 animate-spin text-emerald-400" />
+                                          Cargando...
+                                        </span>
+                                      ) : visibleConstraints.length === 0 ? (
+                                        <span className="px-1.5 py-1 text-[10.5px] text-zinc-600">
+                                          Sin restricciones
+                                        </span>
+                                      ) : (
+                                        visibleConstraints.map((c, idx) => {
+                                          const cBadge = CONSTRAINT_SHORT_BADGE[c.type]
+                                          return (
+                                            <button
+                                              key={`${c.table}.${c.name}.${idx}`}
+                                              type="button"
+                                              onClick={() =>
+                                                onOpenTableStructure(schema.name, c.table)
+                                              }
+                                              title={`${c.type} en ${c.table} (${c.columns.join(', ')})`}
+                                              className="flex h-6.5 w-full items-center gap-1.5 rounded-md px-1.5 text-left text-[11px] text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-zinc-200"
+                                            >
+                                              <span
+                                                className={`inline-flex w-6 shrink-0 items-center justify-center rounded border py-px font-mono text-[8px] font-bold ${cBadge.className}`}
+                                              >
+                                                {cBadge.code}
+                                              </span>
+                                              <span className="min-w-0 flex-1 truncate font-mono">
+                                                {c.name}
+                                              </span>
+                                              <span className="shrink-0 truncate text-[9.5px] text-zinc-600">
+                                                {c.table}
+                                              </span>
+                                            </button>
+                                          )
+                                        })
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            })()}
+                          </>
                         )}
                       </div>
                     )}
